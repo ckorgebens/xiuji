@@ -93,7 +93,9 @@ export function buildEditorialChat(chat, inbox) {
   findNode(chat, '931:25433').characters = 'XIUJI Editorial';
   findNode(chat, '931:25433').width = 240;
   findNode(chat, '931:25434').characters = 'Handmade Everyday';
-  findNode(chat, 'I931:25439;587:10054').characters = 'A note from Chaoshan,\nwritten in golden thread.';
+  const message = findNode(chat, 'I931:25439;587:10054');
+  message.characters = 'A note from Chaoshan,\nwritten in golden thread.';
+  message.width = 182;
   const content = findNode(chat, '931:25429');
   content.children = content.children.filter(node => !['931:25440','931:25441'].includes(node.id));
   findNode(chat, '931:25444').y = 271;
@@ -172,6 +174,13 @@ export function normalizeScreen(screen) {
   if (screen.id === '931:25391') route(screen, 'I931:25393;573:9717', undefined, 'BACK');
   if (screen.id === '931:25425' || screen.id === EDITORIAL_CHAT) {
     route(screen, 'I931:25427;573:9717', undefined, 'BACK');
+    const bubble = findNode(screen, '931:25439');
+    const artwork = findNode(bubble, 'I931:25439;587:10051');
+    // The exported SVGs already face left. Place both layers inside the cloud frame.
+    artwork.children = artwork.children.map(layer => {
+      const graphic = layer.children[0];
+      return {...graphic, x: artwork.width - graphic.x, rotation: 0, opacity: layer.opacity};
+    });
   }
   return screen;
 }
