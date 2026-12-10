@@ -103,6 +103,11 @@ export function buildEditorialChat(chat, inbox) {
 }
 
 export function normalizeScreen(screen) {
+  if (screen.id === '931:22649') {
+    const frame=findNode(screen,'931:22659');
+    const art=findNode(screen,'931:22660');
+    Object.assign(art,{x:0,y:0,width:frame.width,height:frame.height,fit:'contain'});
+  }
   const routes = {
     '931:22415': {'931:22425':'931:27651','931:22430':'931:24602'},
     '931:22562': {

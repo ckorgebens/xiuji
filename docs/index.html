@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="UTF-8"><meta name="xiuji-mode" content="preview"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f3f7fa"><link rel="icon" type="image/png" sizes="64x64" href="./assets/xiuji-logo-64.png"><link rel="apple-touch-icon" sizes="180x180" href="./assets/xiuji-logo-180.png"><title>XIUJI · Stitch What You Love into Life</title><link rel="stylesheet" href="./style.css?v=mobile-viewport-2"></head>
+<head><meta charset="UTF-8"><meta name="xiuji-mode" content="preview"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f3f7fa"><link rel="icon" type="image/png" sizes="64x64" href="./assets/xiuji-logo-64.png"><link rel="apple-touch-icon" sizes="180x180" href="./assets/xiuji-logo-180.png"><title>XIUJI · Stitch What You Love into Life</title><link rel="stylesheet" href="./style.css?v=glass-preview-1"></head>
 <body>
 <header class="desktop-brand"><img class="brand-mark" src="./assets/xiuji-logo-64.png" width="40" height="40" alt=""><div><strong>XIUJI</strong><span>Stitch what you love into life.</span></div></header>
 <nav class="tools" aria-label="Experience controls"><button id="journeys-button" title="Explore journeys">Journeys</button><button id="ai-settings-button">AI Settings</button><button id="hint-button" title="Show clickable areas">Hints</button><button id="reset-button" title="Return to the courtyard">Reset</button></nav>
@@ -13,14 +13,8 @@
 <dialog id="upload-dialog"><div class="dialog-title"><div><span class="eyebrow">CREATE SOMETHING PERSONAL</span><h1>From your photo to a pattern.</h1></div><button class="close" data-close aria-label="Close">×</button></div><label class="upload-zone" for="photo-file"><span class="upload-symbol">＋</span><strong>Choose a photo</strong><span>PNG, JPEG or WebP · up to 15 MB</span><input type="file" id="photo-file" accept="image/png,image/jpeg,image/webp" hidden></label><img id="photo-preview" alt="Your selected photo" hidden><p id="photo-name"></p><label class="upload-prompt">Make it yours<textarea id="photo-prompt" rows="3" placeholder="For example: keep the scarf, add delicate gold stitches…"></textarea></label><p id="upload-status" role="status"></p><div class="dialog-actions"><button id="sample-button">Explore sample design</button><button id="generate-button" class="primary" disabled>Generate my pattern</button></div></dialog>
 <input id="asset-upload" type="file" accept="image/*" hidden>
 <svg class="filter-definitions" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
-<filter id="liquid-edge" x="-5%" y="-60%" width="110%" height="220%" color-interpolation-filters="sRGB">
-<feImage href="./edge-map.svg" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="bend"/>
-<feTurbulence type="fractalNoise" baseFrequency=".015 .08" numOctaves="1" seed="8" result="noise"/>
-<feComposite in="noise" in2="bend" operator="arithmetic" k1="0" k2=".025" k3=".975" k4="0" result="map"/>
-<feDisplacementMap in="SourceGraphic" in2="map" scale="9" xChannelSelector="R" yChannelSelector="B" result="refract"/>
-<feColorMatrix in="refract" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/><feOffset in="r" dx=".45" result="red"/>
-<feColorMatrix in="refract" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="green"/>
-<feColorMatrix in="refract" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b"/><feOffset in="b" dx="-.45" result="blue"/>
-<feBlend in="red" in2="green" mode="screen" result="rg"/><feBlend in="rg" in2="blue" mode="screen"/><feGaussianBlur stdDeviation=".3"/>
+<filter id="liquid-edge" x="-5%" y="-25%" width="110%" height="150%" color-interpolation-filters="sRGB">
+  <feTurbulence type="fractalNoise" baseFrequency=".018 .11" numOctaves="1" seed="8" result="edgeNoise"/>
+  <feDisplacementMap in="SourceGraphic" in2="edgeNoise" scale="2" xChannelSelector="R" yChannelSelector="G"/>
 </filter></defs></svg>
-<script type="module" src="./app.js?v=mobile-viewport-2"></script></body></html>
+<script type="module" src="./app.js?v=glass-preview-1"></script></body></html>
