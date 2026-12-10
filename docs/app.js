@@ -4,7 +4,7 @@ const siteRoot=new URL('./',import.meta.url);
 const siteURL=relativePath=>new URL(relativePath,siteRoot).href;
 const demoOnly=document.querySelector('meta[name=xiuji-mode]')?.content==='preview';
 const $=s=>document.querySelector(s);
-const stage=$('#stage'),phone=$('#phone');
+const stage=$('#stage'),phone=$('#phone'),experience=$('#experience');
 const catalog=await fetch(siteURL('catalog.json'),{cache:'no-store'}).then(r=>r.json());
 const known=new Map(catalog.screens.map(s=>[s.id,s]));
 known.set(EDITORIAL_CHAT,{name:'Messages · XIUJI Editorial'});
@@ -23,8 +23,26 @@ function selectPurchase(id){
 }
 const designState={scale:80,rotation:0,dx:0,dy:0};
 const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
-function resize(){const mobile=innerWidth<900;const scale=Math.min(1,(innerWidth-(innerWidth<500?0:32))/402,(innerHeight-(mobile?38:32))/874);phone.style.width=402*scale+'px';phone.style.height=874*scale+'px';stage.style.transform='scale('+scale+')';}
-addEventListener('resize',resize);resize();
+const phoneViewport = matchMedia('(max-width: 640px), (max-width: 950px) and (pointer: coarse) and (max-height: 540px)');
+function resize(){
+ const {width,height}=experience.getBoundingClientRect();
+ if(!width||!height)return;
+ if(phoneViewport.matches){
+  const landscape=width>height;
+  const fittedWidth=landscape?Math.min(width,height*402/874):width;
+  phone.style.width=fittedWidth+'px';
+  phone.style.height=height+'px';
+  stage.style.transform='scale('+(fittedWidth/402)+','+(height/874)+')';
+  return;
+ }
+ const scale=Math.min(1,(width-32)/402,(height-(width<=900?48:32))/874);
+ phone.style.width=402*scale+'px';
+ phone.style.height=874*scale+'px';
+ stage.style.transform='scale('+scale+')';
+}
+new ResizeObserver(resize).observe(experience);
+phoneViewport.addEventListener('change',resize);
+resize();
 function toast(message){$('#toast').textContent=message;$('#toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('#toast').classList.remove('show'),3200);}
 function color(c,opacity=1){if(!c)return 'transparent';if(typeof c==='string')return c;return 'rgba('+[c.r*255,c.g*255,c.b*255,(c.a??1)*opacity].join(',')+')';}
 function paint(f){if(!f||f.visible===false)return null;if(f.type==='SOLID')return color(f.color,f.opacity??1);if(f.gradientStops){const stops=f.gradientStops.map(s=>color(s.color)+' '+s.position*100+'%').join(',');if(f.type==='GRADIENT_RADIAL')return 'radial-gradient(ellipse at center,'+stops+')';const t=f.gradientTransform;const angle=t?Math.atan2(t[1][0],t[0][0])*180/Math.PI+90:180;return 'linear-gradient('+angle+'deg,'+stops+')';}return null;}
@@ -113,7 +131,14 @@ function enhance(el,n,parent){
  if(n.name==='选中图案控制框'){
   el.classList.add('drag-pattern');el.dataset.dx=designState.dx;el.dataset.dy=designState.dy;el.style.translate=designState.dx+'px '+designState.dy+'px';el.style.scale=designState.scale/80;el.style.rotate=designState.rotation+'deg';let start=null;
   el.addEventListener('pointerdown',e=>{e.stopPropagation();el.setPointerCapture(e.pointerId);start={x:e.clientX,y:e.clientY,dx:parseFloat(el.dataset.dx)||0,dy:parseFloat(el.dataset.dy)||0};});
-  el.addEventListener('pointermove',e=>{if(!start)return;const scale=phone.clientWidth/402,dx=start.dx+(e.clientX-start.x)/scale,dy=start.dy+(e.clientY-start.y)/scale;if(Math.abs(e.clientX-start.x)+Math.abs(e.clientY-start.y)>4)el.dataset.dragged='true';el.style.translate=dx+'px '+dy+'px';el.dataset.dx=dx;el.dataset.dy=dy;designState.dx=dx;designState.dy=dy;});
+  el.addEventListener('pointermove',e=>{
+   if(!start)return;
+   const bounds=stage.getBoundingClientRect();
+   const dx=start.dx+(e.clientX-start.x)*402/bounds.width;
+   const dy=start.dy+(e.clientY-start.y)*874/bounds.height;
+   if(Math.abs(e.clientX-start.x)+Math.abs(e.clientY-start.y)>4)el.dataset.dragged='true';
+   el.style.translate=dx+'px '+dy+'px';el.dataset.dx=dx;el.dataset.dy=dy;designState.dx=dx;designState.dy=dy;
+  });
   const finish=()=>{start=null;el.classList.remove('pressed');};el.addEventListener('pointerup',finish);el.addEventListener('pointercancel',finish);
  }
  if(resultURL&&n.asset&&(n.patternAsset||/图案|pattern|DogPattern|豆包|犬头像/i.test(n.name))&&n.width>30){const img=el.querySelector('img');if(img){img.src=resultURL;img.style.objectFit='contain';}}
